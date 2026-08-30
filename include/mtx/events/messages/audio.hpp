@@ -3,8 +3,10 @@
 /// @file
 /// @brief Audio messages.
 
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #if __has_include(<nlohmann/json_fwd.hpp>)
 #include <nlohmann/json_fwd.hpp>
@@ -38,6 +40,18 @@ struct Audio
 
     //! Mentioned users by this event
     std::optional<mtx::common::Mentions> mentions;
+
+    //! @brief Whether this audio clip is a voice message. (MSC3245)
+    //!
+    //! Serialized as the presence of an empty `org.matrix.msc3245.voice` object. Clients that
+    //! don't understand voice messages fall back to rendering this as a normal audio clip.
+    bool voice_message = false;
+
+    //! @brief Amplitudes of the audio clip over time, used to render a waveform. (MSC3246)
+    //!
+    //! Stored in the `waveform` field of the `org.matrix.msc1767.audio` content block. Values
+    //! are in the range [0, 1024]; out of range values are clamped when parsing.
+    std::vector<std::uint16_t> waveform;
 
     friend void from_json(const nlohmann::json &obj, Audio &content);
     friend void to_json(nlohmann::json &obj, const Audio &content);

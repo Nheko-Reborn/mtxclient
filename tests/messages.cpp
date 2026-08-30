@@ -119,6 +119,110 @@ TEST(RoomEvents, AudioMessage)
               mtx::common::RelationType::InReplyTo);
 }
 
+TEST(RoomEvents, VoiceMessage)
+{
+    json data = R"({
+          "content": {
+              "body": "Voice message",
+              "info": {
+                  "duration": 6300,
+                  "mimetype": "audio/ogg",
+                  "size": 23520
+              },
+              "msgtype": "m.audio",
+              "url": "mxc://localhost/ffed755USFFxlgbQYZGtryd",
+              "org.matrix.msc1767.audio": {
+                  "duration": 6300,
+                  "waveform": [0, 256, 512, 1024]
+              },
+              "org.matrix.msc3245.voice": {}
+          },
+          "event_id": "$143273582443PhrSn:localhost",
+          "origin_server_ts": 1432735824653,
+          "room_id": "!jEsUZKDJdhlrceRyVU:localhost",
+          "sender": "@example:localhost",
+          "type": "m.room.message"
+        })"_json;
+
+    RoomEvent<msg::Audio> event = data.get<RoomEvent<msg::Audio>>();
+
+    EXPECT_EQ(event.content.msgtype, "m.audio");
+    EXPECT_EQ(event.content.info.duration, 6300);
+    EXPECT_TRUE(event.content.voice_message);
+    EXPECT_EQ(event.content.waveform, (std::vector<std::uint16_t>{0, 256, 512, 1024}));
+
+    // roundtrip
+    json out = event.content;
+    EXPECT_EQ(out["org.matrix.msc3245.voice"], json::object());
+    EXPECT_EQ(out["org.matrix.msc1767.audio"]["duration"], 6300);
+    EXPECT_EQ(out["org.matrix.msc1767.audio"]["waveform"], json({0, 256, 512, 1024}));
+}
+
+TEST(RoomEvents, VoiceMessageMalformed)
+{
+    // waveform of the wrong shape, out of range values and a duration only in the audio details
+    json data = R"({
+          "content": {
+              "body": "Voice message",
+              "info": {
+                  "mimetype": "audio/ogg",
+                  "size": 23520
+              },
+              "msgtype": "m.audio",
+              "url": "mxc://localhost/ffed755USFFxlgbQYZGtryd",
+              "org.matrix.msc1767.audio": {
+                  "duration": 4200,
+                  "waveform": [-5, 2048, "loud", 300]
+              },
+              "org.matrix.msc3245.voice": {}
+          },
+          "event_id": "$143273582443PhrSn:localhost",
+          "origin_server_ts": 1432735824653,
+          "room_id": "!jEsUZKDJdhlrceRyVU:localhost",
+          "sender": "@example:localhost",
+          "type": "m.room.message"
+        })"_json;
+
+    RoomEvent<msg::Audio> event = data.get<RoomEvent<msg::Audio>>();
+
+    EXPECT_TRUE(event.content.voice_message);
+    // clamped into [0, 1024], the non-integer entry is dropped
+    EXPECT_EQ(event.content.waveform, (std::vector<std::uint16_t>{0, 1024, 300}));
+    // duration is taken from the audio details when info doesn't have it
+    EXPECT_EQ(event.content.info.duration, 4200);
+}
+
+TEST(RoomEvents, AudioMessageIsNotAVoiceMessage)
+{
+    json data = R"({
+          "content": {
+              "body": "Bee Gees - Stayin' Alive",
+              "info": {
+                  "duration": 2140786,
+                  "mimetype": "audio/mpeg",
+                  "size": 1563685
+              },
+              "msgtype": "m.audio",
+              "url": "mxc://localhost/ffed755USFFxlgbQYZGtryd"
+          },
+          "event_id": "$143273582443PhrSn:localhost",
+          "origin_server_ts": 1432735824653,
+          "room_id": "!jEsUZKDJdhlrceRyVU:localhost",
+          "sender": "@example:localhost",
+          "type": "m.room.message"
+        })"_json;
+
+    RoomEvent<msg::Audio> event = data.get<RoomEvent<msg::Audio>>();
+
+    EXPECT_FALSE(event.content.voice_message);
+    EXPECT_TRUE(event.content.waveform.empty());
+
+    // a plain audio clip doesn't grow the extra content blocks
+    json out = event.content;
+    EXPECT_FALSE(out.contains("org.matrix.msc3245.voice"));
+    EXPECT_FALSE(out.contains("org.matrix.msc1767.audio"));
+}
+
 TEST(RoomEvents, ElementEffectMessage)
 {
     // confetti
