@@ -5,6 +5,19 @@
 namespace mtx {
 namespace secret_storage {
 
+namespace {
+//! Read an optional string field. Both an absent key and an explicit JSON
+//! `null` are treated as "not set": some clients store `name: null` instead of
+//! omitting it, and nlohmann's value() throws type_error.302 on null.
+std::string
+optional_string(const nlohmann::json &obj, const char *key)
+{
+    if (auto it = obj.find(key); it != obj.end() && !it->is_null())
+        return it->get<std::string>();
+    return {};
+}
+} // namespace
+
 void
 to_json(nlohmann::json &obj, const AesHmacSha2EncryptedData &data)
 {
@@ -71,16 +84,17 @@ to_json(nlohmann::json &obj, const AesHmacSha2KeyDescription &desc)
 void
 from_json(const nlohmann::json &obj, AesHmacSha2KeyDescription &desc)
 {
-    desc.name      = obj.value("name", ""); // Riot bug, not always present
+    // `name` is optional. It may be absent (old Riot) or explicitly null.
+    desc.name      = optional_string(obj, "name");
     desc.algorithm = obj.at("algorithm").get<std::string>();
 
-    if (obj.contains("passphrase"))
-        desc.passphrase = obj["passphrase"].get<PBKDF2>();
-    desc.iv  = obj.value("iv", "");
-    desc.mac = obj.value("mac", "");
+    if (auto it = obj.find("passphrase"); it != obj.end() && !it->is_null())
+        desc.passphrase = it->get<PBKDF2>();
+    desc.iv  = optional_string(obj, "iv");
+    desc.mac = optional_string(obj, "mac");
 
-    if (obj.contains("signatures"))
-        desc.signatures = obj["signatures"].get<decltype(desc.signatures)>();
+    if (auto it = obj.find("signatures"); it != obj.end() && !it->is_null())
+        desc.signatures = it->get<decltype(desc.signatures)>();
 }
 }
 }

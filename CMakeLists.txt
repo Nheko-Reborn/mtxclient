@@ -502,6 +502,12 @@ if(BUILD_LIB_TESTS)
 		GTest::GTest
 		GTest::Main)
 
+	add_executable(secret_storage tests/secret_storage.cpp)
+	target_link_libraries(secret_storage
+		MatrixClient::MatrixClient
+		GTest::GTest
+		GTest::Main)
+
 	add_executable(crypto tests/crypto.cpp)
 	target_link_libraries(crypto
 		MatrixClient::MatrixClient
@@ -517,6 +523,7 @@ if(BUILD_LIB_TESTS)
 	add_test(Pushrules pushrules)
 	add_test(Identifiers identifiers)
 	add_test(Errors errors)
+	add_test(SecretStorage secret_storage)
 	add_test(CryptoStructs crypto)
 	add_test(StateEvents events)
 	add_test(RoomEvents messages)
