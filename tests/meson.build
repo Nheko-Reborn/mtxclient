@@ -75,6 +75,11 @@ errors = executable(
     'errors.cpp',
     dependencies: [matrix_client_dep, gtest_dep],
 )
+secret_storage = executable(
+    'secret_storage',
+    'secret_storage.cpp',
+    dependencies: [matrix_client_dep, gtest_dep],
+)
 crypto = executable(
     'crypto',
     'crypto.cpp',
@@ -116,6 +121,7 @@ test(
 
 test('crypto', crypto, protocol: 'gtest', suite: 'nonetwork')
 test('errors', errors, protocol: 'gtest', suite: 'nonetwork')
+test('secret_storage', secret_storage, protocol: 'gtest', suite: 'nonetwork')
 test('requests', requests, protocol: 'gtest', suite: 'nonetwork')
 test(
     'responses',
