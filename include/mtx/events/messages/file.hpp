@@ -30,6 +30,10 @@ struct File
     ///
     /// SPEC_BUG: The filename is not really required.
     std::string filename;
+    //! We only handle org.matrix.custom.html.
+    std::string format;
+    //! HTML formatted caption.
+    std::string formatted_body;
     //! Must be 'm.file'.
     std::string msgtype;
     //! The matrix URL of the file.

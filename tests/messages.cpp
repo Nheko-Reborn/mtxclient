@@ -512,6 +512,8 @@ TEST(RoomEvents, CaptionedImageMessage)
           "content": {
             "body": "Look at this cat",
             "filename": "cat.png",
+            "format": "org.matrix.custom.html",
+            "formatted_body": "Look at this <b>cat</b>",
             "info": {
               "mimetype": "image/png",
               "h": 302,
@@ -529,13 +531,20 @@ TEST(RoomEvents, CaptionedImageMessage)
 
     EXPECT_EQ(event.content.body, "Look at this cat");
     EXPECT_EQ(event.content.filename, "cat.png");
+    EXPECT_EQ(event.content.format, "org.matrix.custom.html");
+    EXPECT_EQ(event.content.formatted_body, "Look at this <b>cat</b>");
 
     json serialized = event;
     EXPECT_EQ(serialized["content"]["filename"], "cat.png");
+    EXPECT_EQ(serialized["content"]["format"], "org.matrix.custom.html");
+    EXPECT_EQ(serialized["content"]["formatted_body"], "Look at this <b>cat</b>");
 
-    event.content.filename = "";
-    serialized             = event;
+    event.content.filename       = "";
+    event.content.formatted_body = "";
+    serialized                   = event;
     EXPECT_EQ(serialized["content"].count("filename"), 0);
+    EXPECT_EQ(serialized["content"].count("format"), 0);
+    EXPECT_EQ(serialized["content"].count("formatted_body"), 0);
 }
 
 TEST(RoomEvents, LocationMessage)

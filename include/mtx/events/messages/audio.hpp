@@ -28,6 +28,10 @@ struct Audio
     //! The original filename of the audio clip. If set and different from body, body is a
     //! caption.
     std::string filename;
+    //! We only handle org.matrix.custom.html.
+    std::string format;
+    //! HTML formatted caption.
+    std::string formatted_body;
     //! Must be 'm.audio'.
     std::string msgtype;
     //! The matrix URL of the audio clip.
