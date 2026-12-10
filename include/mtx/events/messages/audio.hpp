@@ -25,6 +25,9 @@ struct Audio
     /// @brief A description of the audio or some kind of content description
     /// for accessibility.
     std::string body;
+    //! The original filename of the audio clip. If set and different from body, body is a
+    //! caption.
+    std::string filename;
     //! Must be 'm.audio'.
     std::string msgtype;
     //! The matrix URL of the audio clip.
