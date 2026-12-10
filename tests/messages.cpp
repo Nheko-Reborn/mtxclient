@@ -503,6 +503,50 @@ TEST(RoomEvents, ImageMessage)
               mtx::common::RelationType::InReplyTo);
 }
 
+TEST(RoomEvents, CaptionedImageMessage)
+{
+    json data = R"({
+          "origin_server_ts": 1510504294993,
+          "sender": "@max:kamax.io",
+          "event_id": "$15105042942524OGmZm:kamax.io",
+          "content": {
+            "body": "Look at this cat",
+            "filename": "cat.png",
+            "format": "org.matrix.custom.html",
+            "formatted_body": "Look at this <b>cat</b>",
+            "info": {
+              "mimetype": "image/png",
+              "h": 302,
+              "w": 474,
+              "size": 32573
+            },
+            "msgtype": "m.image",
+            "url": "mxc://kamax.io/ewDDLHYnysbHYCPViZwAEIjT"
+          },
+          "type": "m.room.message",
+          "room_id": "!cURbafjkfsMDVwdRDQ:matrix.org"
+        })"_json;
+
+    RoomEvent<msg::Image> event = data.get<RoomEvent<msg::Image>>();
+
+    EXPECT_EQ(event.content.body, "Look at this cat");
+    EXPECT_EQ(event.content.filename, "cat.png");
+    EXPECT_EQ(event.content.format, "org.matrix.custom.html");
+    EXPECT_EQ(event.content.formatted_body, "Look at this <b>cat</b>");
+
+    json serialized = event;
+    EXPECT_EQ(serialized["content"]["filename"], "cat.png");
+    EXPECT_EQ(serialized["content"]["format"], "org.matrix.custom.html");
+    EXPECT_EQ(serialized["content"]["formatted_body"], "Look at this <b>cat</b>");
+
+    event.content.filename       = "";
+    event.content.formatted_body = "";
+    serialized                   = event;
+    EXPECT_EQ(serialized["content"].count("filename"), 0);
+    EXPECT_EQ(serialized["content"].count("format"), 0);
+    EXPECT_EQ(serialized["content"].count("formatted_body"), 0);
+}
+
 TEST(RoomEvents, LocationMessage)
 {
     json data                      = R"({

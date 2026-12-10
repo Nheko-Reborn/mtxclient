@@ -25,6 +25,12 @@ struct Video
     /// @brief A description of the video or some kind of content description
     /// for accessibility.
     std::string body;
+    //! The original filename of the video. If set and different from body, body is a caption.
+    std::string filename;
+    //! We only handle org.matrix.custom.html.
+    std::string format;
+    //! HTML formatted caption.
+    std::string formatted_body;
     //! Must be 'm.video'.
     std::string msgtype;
     //! The matrix URL of the video clip.

@@ -26,6 +26,12 @@ struct Image
     //! the alt text of the image, the filename of the image,
     //! or some kind of content description for accessibility e.g. 'image attachment
     std::string body;
+    //! The original filename of the image. If set and different from body, body is a caption.
+    std::string filename;
+    //! We only handle org.matrix.custom.html.
+    std::string format;
+    //! HTML formatted caption.
+    std::string formatted_body;
     //! Must be 'm.image'.
     std::string msgtype;
     //! The Matrix URL to the image.
