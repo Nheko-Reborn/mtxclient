@@ -39,6 +39,11 @@ struct Audio
     //! Mentioned users by this event
     std::optional<mtx::common::Mentions> mentions;
 
+    //! Whether this audio message should be rendered as a voice message
+    //! (MSC3245/MSC2516). Serialized as an empty `m.voice` and
+    //! `org.matrix.msc3245.voice` object, which is a rendering hint.
+    bool voice = false;
+
     friend void from_json(const nlohmann::json &obj, Audio &content);
     friend void to_json(nlohmann::json &obj, const Audio &content);
 };

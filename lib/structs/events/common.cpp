@@ -117,6 +117,12 @@ from_json(const json &obj, AudioInfo &info)
 
     if (obj.find("mimetype") != obj.end())
         info.mimetype = obj.at("mimetype").get<std::string>();
+
+    if (auto it = obj.find("org.matrix.msc3246.waveform"); it != obj.end() && it->is_array())
+        info.waveform = it->get<std::vector<uint64_t>>();
+    // some clients serialize the waveform directly as "waveform" (MSC3246 drafts)
+    else if (auto it2 = obj.find("waveform"); it2 != obj.end() && it2->is_array())
+        info.waveform = it2->get<std::vector<uint64_t>>();
 }
 
 void
@@ -125,6 +131,9 @@ to_json(json &obj, const AudioInfo &info)
     obj["size"]     = info.size;
     obj["duration"] = info.duration;
     obj["mimetype"] = info.mimetype;
+
+    if (info.waveform)
+        obj["org.matrix.msc3246.waveform"] = info.waveform.value();
 }
 
 void
