@@ -10,6 +10,7 @@
 #endif
 
 #include <optional>
+#include <vector>
 
 #include "mtx/common.hpp"
 
@@ -96,6 +97,10 @@ struct AudioInfo
     uint64_t duration = 0;
     //! The mimetype of the audio e.g. `audio/aac`.
     std::string mimetype;
+    //! Waveform representation of the audio as specified in MSC3246.
+    //! An array of amplitude values between 0 and 1024. Stored in the
+    //! `org.matrix.msc3246.waveform` key inside the info block.
+    std::optional<std::vector<uint64_t>> waveform;
 
     //! Deserialization method needed by @p nlohmann::json.
     friend void from_json(const nlohmann::json &obj, AudioInfo &info);
